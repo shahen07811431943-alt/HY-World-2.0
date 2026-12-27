@@ -3,11 +3,22 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val apiBaseUrl = providers.gradleProperty("HY_WORLD_API_BASE_URL").orElse("https://example.invalid/").get()
 android {
     namespace = "ai.hyworld.gpt"
     compileSdk = 35
-    defaultConfig { applicationId = "ai.hyworld.gpt"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1.0" }
-    buildFeatures { compose = true }
+    defaultConfig {
+        applicationId = "ai.hyworld.gpt"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.2.0"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 dependencies {
@@ -20,6 +31,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
