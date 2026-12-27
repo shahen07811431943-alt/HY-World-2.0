@@ -24,7 +24,7 @@ Set the Gradle project property `HY_WORLD_API_BASE_URL` to the backend base URL,
 HY_WORLD_API_BASE_URL=https://your-host.example/
 ```
 
-The app calls `POST /api/v1/worlds` to create a task and polls `GET /api/v1/worlds/{task_id}` every three seconds. The default URL is deliberately non-routable; configure a real backend before testing network submission. For Android Emulator only, `http://10.0.2.2:8000/` can be configured for a local development server. Cleartext HTTP is not enabled in the app manifest, so use HTTPS for deployed servers.
+The app calls `POST /api/v1/worlds` to create a task and polls `GET /api/v1/worlds/{task_id}` every three seconds. The default URL is deliberately non-routable; configure a real backend before testing network submission. The app requires HTTPS; do not embed credentials or API keys in the Android client.
 
 ## Current backend limitation
 
