@@ -1,0 +1,99 @@
+name: HY-World Original Project Smoke Test
+
+on:
+  push:
+    branches:
+      - hy-world-gpt/android-app
+    paths:
+      - ".github/workflows/hy-world-original-smoke.yml"
+      - "hyworld2/**"
+      - "requirements*.txt"
+      - ".gitmodules"
+      - "README.md"
+      - "DOCUMENTATION.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-original-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout original project and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Inspect runner capabilities
+        run: |
+          python --version
+          uname -a
+          df -h
+          free -h
+          if command -v nvidia-smi >/dev/null 2>&1; then
+            nvidia-smi
+          else
+            echo "GPU_STATUS=NO_NVIDIA_GPU_ON_STANDARD_RUNNER" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Compile-check all original Python files
+        run: |
+          python -m compileall -q hyworld2
+          echo "Python syntax compilation passed." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify original pipeline entry points
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          required = [
+              "hyworld2/worldrecon/pipeline.py",
+              "hyworld2/worldgen/traj_generate.py",
+              "hyworld2/worldgen/traj_render.py",
+              "hyworld2/worldgen/video_gen.py",
+              "hyworld2/worldgen/gen_gs_data.py",
+              "hyworld2/worldgen/world_gs_trainer.py",
+              "hyworld2/panogen",
+          ]
+          missing = [p for p in required if not Path(p).exists()]
+          for p in required:
+              print(("MISSING  " if p in missing else "FOUND    ") + p)
+          if missing:
+              raise SystemExit("One or more documented pipeline entry points are missing.")
+          print("All checked pipeline entry points exist.")
+          PY
+
+      - name: Check model checkpoint availability
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          patterns = ("*.safetensors", "*.ckpt", "*.pth", "*.pt", "*.bin")
+          found = []
+          for pattern in patterns:
+              found.extend(Path(".").rglob(pattern))
+          found = [p for p in found if ".git" not in p.parts]
+          print(f"Checkpoint files found in checkout: {len(found)}")
+          for p in found[:30]:
+              print(p)
+          if not found:
+              print("No model checkpoint files are present in the checked-out repository.")
+          PY
+
+      - name: Publish test scope
+        if: always()
+        run: |
+          {
+            echo "## HY-World original project smoke test"
+            echo "- Python syntax compilation: attempted"
+            echo "- Pipeline entry-point presence: checked"
+            echo "- Model checkpoint presence: checked"
+            echo "- Full neural inference: NOT run by this CPU smoke test"
+            echo "- A full generation run requires compatible model weights and a supported GPU runtime."
+          } >> "$GITHUB_STEP_SUMMARY"
