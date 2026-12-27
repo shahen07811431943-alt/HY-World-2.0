@@ -39,8 +39,7 @@ interface WorldApi {
 
 object ApiClient {
     val api: WorldApi by lazy {
-        require(BuildConfig.API_BASE_URL.startsWith("https://") ||
-            BuildConfig.API_BASE_URL.startsWith("http://10.0.2.2")) {
+        require(BuildConfig.API_BASE_URL.startsWith("https://")) {
             "ضبط عنوان الخادم في HY_WORLD_API_BASE_URL أولاً"
         }
         Retrofit.Builder()
